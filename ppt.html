@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Mobile Configuration - Lab T1</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Geist+Mono:wght@100..900&display=swap');
+        
+        :root {
+            --background: 240 10% 3.9%;
+            --foreground: 0 0% 98%;
+            --card: 240 10% 3.9%;
+            --card-foreground: 0 0% 98%;
+            --primary: 0 0% 98%;
+            --primary-foreground: 240 5.9% 10%;
+            --muted: 240 3.7% 15.9%;
+            --muted-foreground: 240 5% 64.9%;
+            --border: 240 3.7% 15.9%;
+        }
+
+        body { 
+            font-family: 'Geist', sans-serif; 
+            background-color: hsl(var(--background));
+            color: hsl(var(--foreground));
+            margin: 0;
+            overflow: hidden;
+        }
+
+        /* Generative Background */
+        .generative-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.4;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(39, 39, 42, 0.8) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(24, 24, 27, 0.8) 0%, transparent 50%);
+        }
+
+        .generative-bg::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            opacity: 0.05;
+            pointer-events: none;
+        }
+
+        /* Animation System */
+        .slide-container {
+            position: relative;
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+        }
+
+        .slide { 
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            width: 100%;
+            padding: 4rem;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            opacity: 0;
+            transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.6s ease;
+        }
+
+        .slide.active {
+            display: flex;
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        /* Slide directions */
+        .slide.exit-left {
+            transform: translateX(-100%);
+            opacity: 0;
+        }
+        .slide.exit-right {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+        .slide.enter-right {
+            transform: translateX(100%);
+        }
+        .slide.enter-left {
+            transform: translateX(-100%);
+        }
+
+        .glass-card {
+            background-color: rgba(9, 9, 11, 0.6);
+            backdrop-filter: blur(12px);
+            border: 1px solid hsl(var(--border));
+            border-radius: 0.75rem;
+            box-shadow: 0 8px 32px -4px rgba(0, 0, 0, 0.5);
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            border-radius: 9999px;
+            border: 1px solid hsl(var(--border));
+            padding: 0.25rem 0.75rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background-color: hsl(var(--muted));
+            color: hsl(var(--muted-foreground));
+            letter-spacing: 0.05em;
+        }
+    </style>
+</head>
+<body class="dark">
+
+    <div class="generative-bg"></div>
+
+    <div class="slide-container" id="container">
+        <!-- Slide 1: Hero -->
+        <section class="slide active" id="slide-0">
+            <div class="max-w-4xl mx-auto space-y-6">
+                <div class="badge">LABORATORY T1 • 2026</div>
+                <h1 class="text-7xl font-bold tracking-tighter leading-none mb-4">
+                    Secure Mobile Device <br/>
+                    <span class="text-zinc-500">Configuration & Analysis</span>
+                </h1>
+                <div class="h-px w-full bg-zinc-800"></div>
+                <div class="flex justify-between items-end">
+                    <div class="space-y-1">
+                        <p class="text-sm font-medium text-zinc-600 uppercase tracking-widest">Lead Contributors</p>
+                        <p class="text-xl font-medium">Reogie Akero P. Mabawad</p>
+                        <p class="text-xl font-medium">Jeslito G. Geverola</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-sm font-medium text-zinc-600">DEPARTMENT</p>
+                        <p class="text-xl font-mono tracking-tighter">BSIT - 3C</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 2: The Objective -->
+        <section class="slide" id="slide-1">
+            <div class="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+                <div class="space-y-8">
+                    <div class="badge">EXECUTIVE SUMMARY</div>
+                    <h2 class="text-4xl font-semibold tracking-tight">The CISO Task</h2>
+                    <p class="text-2xl font-light leading-relaxed text-zinc-300">
+                        "Implement a <span class="text-white font-medium underline decoration-zinc-700 underline-offset-8">defense-in-depth</span> strategy for mobile operations, focusing on cryptographic security and emerging threat mitigation."
+                    </p>
+                </div>
+                <div class="glass-card p-8 space-y-6">
+                    <h3 class="text-xs font-mono text-zinc-500 uppercase">Strategic Focus</h3>
+                    <div class="space-y-4">
+                        <div class="flex gap-4 items-center">
+                            <div class="p-2 bg-zinc-900 rounded border border-zinc-800"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg></div>
+                            <p class="font-medium text-sm">Hardware-level Hardening</p>
+                        </div>
+                        <div class="flex gap-4 items-center">
+                            <div class="p-2 bg-zinc-900 rounded border border-zinc-800"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg></div>
+                            <p class="font-medium text-sm">Identity Lifecycle Management</p>
+                        </div>
+                        <div class="flex gap-4 items-center">
+                            <div class="p-2 bg-zinc-900 rounded border border-zinc-800"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg></div>
+                            <p class="font-medium text-sm">Proactive Threat Intelligence</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 3: Storage & Access Control -->
+        <section class="slide" id="slide-2">
+            <div class="max-w-6xl mx-auto space-y-10">
+                <h2 class="text-3xl font-bold tracking-tight">Standard 01: Data at Rest</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="glass-card p-6 space-y-4">
+                        <div class="flex justify-between items-center"><span class="text-xs font-mono text-zinc-500">ENCRYPTION</span><svg class="w-4 h-4 text-zinc-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg></div>
+                        <h3 class="text-xl font-semibold">Cryptographic Inaccessibility</h3>
+                        <p class="text-sm text-zinc-400 italic leading-relaxed">"Ensures data remains inaccessible even if physical media is removed, requiring a unique user key."</p>
+                        <div class="pt-4 border-t border-zinc-800 text-xs text-zinc-500 uppercase font-mono tracking-tighter">
+                            Status: FBE_ENABLED_AES_256
+                        </div>
+                    </div>
+                    <div class="glass-card p-6 space-y-4">
+                        <div class="flex justify-between items-center"><span class="text-xs font-mono text-zinc-500">AUTH</span><svg class="w-4 h-4 text-zinc-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg></div>
+                        <h3 class="text-xl font-semibold">Brute-Force Resistance</h3>
+                        <p class="text-sm text-zinc-400 italic leading-relaxed">"Increases work factor to prevent smudge attacks and automated decryption attempts."</p>
+                        <div class="pt-4 border-t border-zinc-800 text-xs text-zinc-500 uppercase font-mono tracking-tighter">
+                            Status: BIOMETRIC_TRUSTED
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 4: ToxicPanda Threat Vector -->
+        <section class="slide" id="slide-3">
+            <div class="max-w-5xl mx-auto space-y-8">
+                <div class="badge">THREAT INTEL: CRITICAL</div>
+                <h2 class="text-5xl font-bold tracking-tighter">The ToxicPanda Analysis</h2>
+                <div class="glass-card p-10 space-y-8">
+                    <p class="text-xl text-zinc-400 font-light leading-relaxed">
+                        Abusing <span class="text-white font-medium">Accessibility Services</span> to automate <span class="text-white font-medium">On-Device Fraud (ODF)</span>.
+                    </p>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                        <div>
+                            <p class="text-xs font-mono text-zinc-600 uppercase mb-2">Primary Vector</p>
+                            <p class="text-sm font-medium">Malicious Sideloading & Phishing</p>
+                        </div>
+                        <div>
+                            <p class="text-xs font-mono text-zinc-600 uppercase mb-2">Impact</p>
+                            <p class="text-sm font-medium">2FA Interception & Bank Transfers</p>
+                        </div>
+                        <div>
+                            <p class="text-xs font-mono text-zinc-600 uppercase mb-2">Mitigation</p>
+                            <p class="text-sm font-medium">Strict App-Store Policing</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 5: 2026 Landscape -->
+        <section class="slide" id="slide-4">
+            <div class="max-w-6xl mx-auto space-y-12">
+                <div class="space-y-2">
+                    <h2 class="text-4xl font-bold tracking-tight">Future Landscapes</h2>
+                    <p class="text-zinc-500 font-mono text-xs uppercase tracking-widest">Hunto AI & Kaspersky 2026 Forecast</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-12">
+                    <div class="space-y-4">
+                        <div class="h-px w-full bg-zinc-800"></div>
+                        <h4 class="font-bold text-lg">AI Phishing</h4>
+                        <p class="text-sm text-zinc-500 leading-relaxed">Hyper-personalized deepfake social engineering bypassing traditional awareness training.</p>
+                    </div>
+                    <div class="space-y-4">
+                        <div class="h-px w-full bg-zinc-800"></div>
+                        <h4 class="font-bold text-lg">NFC Skimming</h4>
+                        <p class="text-sm text-zinc-500 leading-relaxed">Wireless pickpocketing in dense environments targeting mobile wallet token handshakes.</p>
+                    </div>
+                    <div class="space-y-4">
+                        <div class="h-px w-full bg-zinc-800"></div>
+                        <h4 class="font-bold text-lg">API BOLA</h4>
+                        <p class="text-sm text-zinc-500 leading-relaxed">Broken Object-Level Authorization in mobile backends—the primary 2026 breach pattern.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 6: Conclusion -->
+        <section class="slide" id="slide-5">
+            <div class="max-w-4xl mx-auto text-center space-y-8">
+                <h2 class="text-6xl font-bold tracking-tighter">Security is Process</h2>
+                <p class="text-2xl text-zinc-400 font-light max-w-2xl mx-auto">
+                    Continuous configuration and adaptive intelligence are the only defenses against the automated threats of 2026.
+                </p>
+                <div class="pt-12">
+                    <div class="badge border-white/10 bg-white/5 text-zinc-300">END OF REPORT</div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Navigation Controls -->
+    <div class="fixed bottom-12 left-0 right-0 px-12 flex justify-between items-center pointer-events-none">
+        <div class="pointer-events-auto flex items-center gap-4">
+            <button onclick="changeSlide(-1)" class="glass-card p-4 hover:bg-zinc-800 transition-all hover:scale-105">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+            <span id="slideCounter" class="text-xs font-mono font-medium text-zinc-500 tracking-tighter">01 / 06</span>
+            <button onclick="changeSlide(1)" class="glass-card p-4 hover:bg-zinc-800 transition-all hover:scale-105">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
+            </button>
+        </div>
+        <div class="text-[10px] font-mono text-zinc-600 uppercase tracking-[0.3em]">
+            Secure Operation Center • 2026
+        </div>
+    </div>
+
+    <script>
+        let currentSlideIndex = 0;
+        const slides = document.querySelectorAll('.slide');
+        const counter = document.getElementById('slideCounter');
+        let isAnimating = false;
+
+        function changeSlide(direction) {
+            if (isAnimating) return;
+            
+            const nextIndex = (currentSlideIndex + direction + slides.length) % slides.length;
+            const currentSlide = slides[currentSlideIndex];
+            const nextSlide = slides[nextIndex];
+
+            isAnimating = true;
+
+            // Prepare next slide position
+            nextSlide.style.display = 'flex';
+            if (direction > 0) {
+                nextSlide.classList.add('enter-right');
+                currentSlide.classList.add('exit-left');
+            } else {
+                nextSlide.classList.add('enter-left');
+                currentSlide.classList.add('exit-right');
+            }
+
+            // Trigger animation
+            setTimeout(() => {
+                nextSlide.classList.add('active');
+                nextSlide.classList.remove('enter-right', 'enter-left');
+            }, 10);
+
+            // Clean up
+            setTimeout(() => {
+                currentSlide.classList.remove('active', 'exit-left', 'exit-right');
+                currentSlide.style.display = 'none';
+                currentSlideIndex = nextIndex;
+                counter.textContent = `${String(currentSlideIndex + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
+                isAnimating = false;
+            }, 600);
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') changeSlide(1);
+            if (e.key === 'ArrowLeft') changeSlide(-1);
+        });
+    </script>
+</body>
+</html>
